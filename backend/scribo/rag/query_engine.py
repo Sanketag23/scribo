@@ -11,13 +11,34 @@ class QueryEngine:
         key = settings.GEMINI_API_KEY
         if not key:
             raise ValueError("GEMINI_API_KEY is required for generation.")
-        self.client = genai.Client(api_key=key)
+        # Time-box each call so an overloaded model fails over quickly instead of hanging
+        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=20000))
         self.model = settings.DEFAULT_MODEL
         
         # Initialize FlashRank cross-encoder reranker
         cache_dir = settings.COURSES_DATA_DIR / "flashrank_cache"
         cache_dir.mkdir(parents=True, exist_ok=True)
         self.ranker = Ranker(cache_dir=str(cache_dir))
+
+    def _generate(self, contents, config):
+        """Call Gemini with retries on transient overload (429/503), falling back to a lighter model."""
+        import os, time
+        fallback = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+        models = [self.model] + ([fallback] if fallback and fallback != self.model else [])
+        last_err = None
+        for i, model in enumerate(models):
+            # One quick try on the primary model, then two on the lighter fallback
+            for attempt in range(1 if i == 0 and len(models) > 1 else 2):
+                try:
+                    return self.client.models.generate_content(model=model, contents=contents, config=config)
+                except Exception as e:
+                    last_err = e
+                    msg = str(e)
+                    if not any(code in msg.upper() for code in ("503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "TIMEOUT", "TIMED OUT", "DEADLINE")):
+                        raise
+                    if i > 0:
+                        time.sleep(1.5 * (attempt + 1))
+        raise last_err
 
     def rewrite_query(self, question: str, history: Optional[List[Dict[str, str]]] = None) -> str:
         """
@@ -54,8 +75,7 @@ class QueryEngine:
         user_content = f"{history_context}Current Question: {question}\n\nOptimized Search Query:"
 
         try:
-            response = self.client.models.generate_content(
-                model=self.model,
+            response = self._generate(
                 contents=[user_content],
                 config=types.GenerateContentConfig(
                     system_instruction=system_prompt,
@@ -173,8 +193,7 @@ class QueryEngine:
         user_prompt = f"Context:\n{context_str}\n\nQuestion:\n{question}"
         
         # 6. Generate Answer
-        response = self.client.models.generate_content(
-            model=self.model,
+        response = self._generate(
             contents=[user_prompt],
             config=types.GenerateContentConfig(
                 system_instruction=system_prompt,

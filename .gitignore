@@ -45,7 +45,8 @@ env/
 htmlcov/
 
 # Data and Storage
-backend/data/
+# Lecture data is committed for the live demo; only the model cache is ignored
+backend/data/courses/flashrank_cache/
 backend/temp/
 
 *.mp3

@@ -1,0 +1,29 @@
+{
+  "course_id": "os101",
+  "lecture_id": "lec01",
+  "lecture_title": "What is an Operating System?",
+  "created_at": "2026-11-26T03:43:02.845925+00:00",
+  "notes_file": "data/courses/os101/lecture_lec01.md",
+  "transcript_file": "data/courses/os101/lecture_lec01_transcript.txt",
+  "transcript_json_file": "data/courses/os101/lecture_lec01_transcript.json",
+  "metadata_file": "data/courses/os101/lecture_lec01_meta.json",
+  "keywords": [
+    "operating system",
+    "kernel",
+    "system call",
+    "process",
+    "multiprogramming",
+    "multitasking"
+  ],
+  "synthesis_model": "gemini-3.8-flash",
+  "stt_provider": "gemini",
+  "audio_metadata": {
+    "original_path": "os_lec01.mp3",
+    "original_size_mb": 6.39,
+    "compressed_path": "os_lec01_compressed_48k.mp3",
+    "compressed_size_mb": 6.39,
+    "duration_seconds": 1117.07,
+    "bitrate": "48k"
+  },
+  "extra": {}
+}

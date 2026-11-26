@@ -3,14 +3,24 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import json
+import os
 
 from scribo.config import settings
 
 app = FastAPI(title="Scribo API")
 
+# Comma-separated list of allowed frontend origins, e.g. "https://scribo.vercel.app"
+_allowed_origins = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=_allowed_origins,
+    # Also allow Vercel preview/production URLs for this project
+    allow_origin_regex=os.getenv("ALLOWED_ORIGIN_REGEX", r"https://.*\.vercel\.app"),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -26,7 +36,8 @@ def list_courses():
     if not settings.COURSES_DATA_DIR.exists():
         return courses
     for course_dir in settings.COURSES_DATA_DIR.iterdir():
-        if course_dir.is_dir() and not course_dir.name.startswith("."):
+        # Only real courses (folders containing lecture notes), not chroma_db / caches
+        if course_dir.is_dir() and not course_dir.name.startswith(".") and any(course_dir.glob("lecture_*.md")):
             courses.append(course_dir.name)
     return {"courses": courses}
 
@@ -73,11 +84,22 @@ class QueryRequest(BaseModel):
     query_rewriting: bool = True
     history: list[dict] | None = None
 
+_engine = None
+
+
+def get_engine():
+    """Build the QueryEngine once and reuse it (loading ChromaDB + reranker per request is slow and memory-hungry)."""
+    global _engine
+    if _engine is None:
+        from scribo.rag.query_engine import QueryEngine
+        _engine = QueryEngine()
+    return _engine
+
+
 @app.post("/query")
 def query_rag(request: QueryRequest):
-    from scribo.rag.query_engine import QueryEngine
     try:
-        engine = QueryEngine()
+        engine = get_engine()
         return engine.query(
             question=request.query,
             course_id=request.course_id,
