@@ -64,8 +64,9 @@ def build_transcript_synthesis_prompt(
     lecture_title: Optional[str] = None,
     course_id: Optional[str] = None,
     keywords: Optional[list[str]] = None,
+    slides_text: Optional[str] = None,
 ) -> str:
-    """Build prompt for synthesizing notes from a textual transcript."""
+    """Build prompt for synthesizing notes from a textual transcript (optionally fused with slide text)."""
     header_parts = ["Analyze the following lecture transcript and synthesize comprehensive academic notes:"]
 
     if course_id:
@@ -83,8 +84,18 @@ def build_transcript_synthesis_prompt(
         "- Make sure to include an '## Action Items & Next Steps' section at the end for any readings, assignments, or instructions given by the instructor."
     )
 
+    if slides_text and slides_text.strip():
+        header_parts.append(
+            "- The instructor's slide deck text is provided below the transcript. Fuse both sources: use the slides for "
+            "structure, definitions, formulas and terminology, and the transcript for explanations and examples. "
+            "Cite slides inline as `[Slide N]` where a point comes from a specific slide."
+        )
+
     header = "\n".join(header_parts)
-    return f"{header}\n\n--- TRANSCRIPT START ---\n{transcript}\n--- TRANSCRIPT END ---"
+    prompt = f"{header}\n\n--- TRANSCRIPT START ---\n{transcript}\n--- TRANSCRIPT END ---"
+    if slides_text and slides_text.strip():
+        prompt += f"\n\n--- SLIDES START ---\n{slides_text.strip()}\n--- SLIDES END ---"
+    return prompt
 
 
 def build_transcription_prompt(keywords: Optional[list[str]] = None) -> str:

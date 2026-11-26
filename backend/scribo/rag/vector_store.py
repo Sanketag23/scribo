@@ -36,8 +36,11 @@ class VectorStore:
         else:
             self.bm25 = None
 
-    def add_chunks(self, chunks: List[Chunk]):
-        """Embed and store chunks in ChromaDB."""
+    def add_chunks(self, chunks: List[Chunk], id_prefix: str = ""):
+        """Embed and store chunks in ChromaDB.
+
+        ``id_prefix`` keeps different chunk sources of one lecture (e.g. "slide_") from overwriting each other.
+        """
         if not chunks:
             return
             
@@ -45,7 +48,7 @@ class VectorStore:
         embeddings = self.embedder.embed(texts)
         
         # Create unique IDs based on course, lecture, and index
-        ids = [f"{chunk.metadata.course_id}_{chunk.metadata.lecture_id}_{i}" for i, chunk in enumerate(chunks)]
+        ids = [f"{chunk.metadata.course_id}_{chunk.metadata.lecture_id}_{id_prefix}{i}" for i, chunk in enumerate(chunks)]
         
         # Prepare metadata (convert None to empty string as ChromaDB doesn't accept None)
         metadatas = []

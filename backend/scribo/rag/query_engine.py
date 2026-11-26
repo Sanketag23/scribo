@@ -2,6 +2,7 @@ from typing import List, Dict, Any, Optional
 from google import genai
 from google.genai import types
 from scribo.config import settings
+from scribo.gemini_utils import generate_with_fallback
 from scribo.rag.vector_store import VectorStore
 from flashrank import Ranker, RerankRequest
 
@@ -21,24 +22,8 @@ class QueryEngine:
         self.ranker = Ranker(cache_dir=str(cache_dir))
 
     def _generate(self, contents, config):
-        """Call Gemini with retries on transient overload (429/503), falling back to a lighter model."""
-        import os, time
-        fallback = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-        models = [self.model] + ([fallback] if fallback and fallback != self.model else [])
-        last_err = None
-        for i, model in enumerate(models):
-            # One quick try on the primary model, then two on the lighter fallback
-            for attempt in range(1 if i == 0 and len(models) > 1 else 2):
-                try:
-                    return self.client.models.generate_content(model=model, contents=contents, config=config)
-                except Exception as e:
-                    last_err = e
-                    msg = str(e)
-                    if not any(code in msg.upper() for code in ("503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "TIMEOUT", "TIMED OUT", "DEADLINE")):
-                        raise
-                    if i > 0:
-                        time.sleep(1.5 * (attempt + 1))
-        raise last_err
+        """Gemini call with retry + failover to GEMINI_FALLBACK_MODEL (see scribo.gemini_utils)."""
+        return generate_with_fallback(self.client, self.model, contents, config, primary_attempts=1)
 
     def rewrite_query(self, question: str, history: Optional[List[Dict[str, str]]] = None) -> str:
         """
@@ -137,7 +122,7 @@ class QueryEngine:
                     text = slides_file.read_text(encoding="utf-8")
                     chunks = split_slides_by_page(text, course_id, lecture_id)
                     if chunks:
-                        self.vector_store.add_chunks(chunks)
+                        self.vector_store.add_chunks(chunks, id_prefix="slide_")
                         indexed_any = True
                         
                 if indexed_any:

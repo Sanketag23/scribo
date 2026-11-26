@@ -97,3 +97,47 @@ body::after {
   border-radius: 8px;
   margin: 1.5rem 0;
 }
+
+/* ---------- Upload page ---------- */
+.page-narrow { padding: 5rem 1.25rem; max-width: 760px; margin: 0 auto; }
+.back-link { color: var(--text-muted); text-decoration: none; display: inline-flex; gap: 0.5rem; font-size: 0.95rem; margin-bottom: 2rem; }
+.back-link:hover { color: #fff; }
+.eyebrow { font-size: 0.85rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.page-title { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; color: #fff; margin-top: 0.5rem; letter-spacing: -0.02em; }
+.upload-card { padding: 2rem; display: flex; flex-direction: column; gap: 1.4rem; }
+.field { display: flex; flex-direction: column; gap: 0.45rem; flex: 1; min-width: 0; }
+.field-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.field-label { font-weight: 600; color: #e5e7eb; font-size: 0.95rem; }
+.field-label em { font-style: normal; font-weight: 500; font-size: 0.75rem; color: var(--text-muted); margin-left: 0.4rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.field-hint { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+.field input[type="file"] { color: var(--text-muted); font-size: 0.9rem; padding: 0.9rem; border: 1px dashed rgba(165, 180, 252, 0.35); border-radius: 10px; background: var(--input-bg); width: 100%; }
+.field input[type="file"]::file-selector-button { background: var(--primary); color: #fff; border: 0; border-radius: 8px; padding: 0.5rem 0.9rem; margin-right: 0.9rem; font-weight: 600; cursor: pointer; }
+.text-input { background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; color: #fff; font-size: 0.95rem; width: 100%; }
+.text-input:focus { outline: none; border-color: var(--primary); }
+.primary-btn { display: inline-flex; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--primary), #8b5cf6); color: #fff; border: 0; border-radius: 10px; padding: 0.9rem 1.4rem; font-weight: 700; font-size: 1rem; cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
+.primary-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.secondary-btn { background: transparent; color: #e5e7eb; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1.2rem; font-weight: 600; cursor: pointer; }
+.secondary-btn:hover { border-color: rgba(165, 180, 252, 0.5); }
+.error-text { color: #fca5a5; font-size: 0.9rem; }
+.stage-list { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+.stage { display: flex; align-items: center; gap: 0.8rem; color: var(--text-muted); font-size: 0.95rem; }
+.stage-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; }
+.stage.active { color: #fff; font-weight: 600; }
+.stage.active .stage-dot { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25); animation: pulse 1.2s ease-in-out infinite; }
+.stage.complete { color: #d1fae5; }
+.stage.complete .stage-dot { border-color: var(--secondary); background: var(--secondary); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(99, 102, 241, 0.08); } }
+.progress { height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s; }
+
+/* ---------- Lecture workspace: stack on small screens ---------- */
+.workspace-main { padding: 2rem 3rem; height: 100vh; display: flex; flex-direction: column; }
+.workspace-grid { display: grid; grid-template-columns: 1fr 450px; gap: 2rem; flex: 1; min-height: 0; align-items: stretch; }
+.workspace-chat { height: 100%; min-height: 0; }
+@media (max-width: 960px) {
+  .workspace-main { padding: 1.25rem 1rem; height: auto; }
+  .workspace-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  .workspace-notes { padding: 1.5rem !important; max-height: none; overflow: visible !important; }
+  .workspace-chat { height: 75vh; }
+}

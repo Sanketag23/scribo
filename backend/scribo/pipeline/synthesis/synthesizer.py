@@ -6,6 +6,7 @@ from typing import Optional
 
 from google import genai
 from google.genai import types
+from scribo.gemini_utils import generate_with_fallback
 
 from scribo.config import settings
 from scribo.pipeline.synthesis.prompts import (
@@ -99,8 +100,9 @@ class NoteSynthesizer:
         keywords: Optional[list[str]] = None,
         model: Optional[str] = None,
         temperature: float = 0.2,
+        slides_text: Optional[str] = None,
     ) -> str:
-        """Generate structured academic notes from a text transcript.
+        """Generate structured academic notes from a text transcript (optionally fused with slides).
 
         Args:
             transcript: Full raw text transcript of the lecture.
@@ -119,12 +121,14 @@ class NoteSynthesizer:
             lecture_title=lecture_title,
             course_id=course_id,
             keywords=keywords,
+            slides_text=slides_text,
         )
 
-        response = self.client.models.generate_content(
-            model=target_model,
-            contents=prompt_text,
-            config=types.GenerateContentConfig(
+        response = generate_with_fallback(
+            self.client,
+            target_model,
+            prompt_text,
+            types.GenerateContentConfig(
                 system_instruction=SYSTEM_ACADEMIC_NOTE_PROMPT,
                 temperature=temperature,
             ),

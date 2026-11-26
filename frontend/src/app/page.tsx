@@ -6,10 +6,10 @@ export default async function Home() {
   const data = res ? await res.json() : { courses: [] };
 
   return (
-    <main style={{ padding: '6rem 2rem', maxWidth: '1000px', margin: '0 auto' }}>
+    <main style={{ padding: '6rem 1.25rem', maxWidth: '1000px', margin: '0 auto' }}>
       <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
         <h1 style={{
-          fontSize: '3.5rem',
+          fontSize: 'clamp(2.2rem, 7vw, 3.5rem)',
           fontWeight: 800,
           marginBottom: '1rem',
           background: 'linear-gradient(135deg, #fff 0%, #a5b4fc 100%)',
@@ -22,6 +22,9 @@ export default async function Home() {
         <p style={{ fontSize: '1.25rem', color: 'var(--text-muted)', fontWeight: 400 }}>
           Synthesize lecture recordings into structured study guides.
         </p>
+        <Link href="/upload" className="primary-btn" style={{ marginTop: '2rem', textDecoration: 'none' }}>
+          ⬆ Upload a lecture &amp; slides
+        </Link>
       </div>
 
       {data.courses.length === 0 ? (

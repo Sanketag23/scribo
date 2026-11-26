@@ -45,7 +45,7 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <span style={{ fontSize: '1.5rem' }}>📄</span>
               <div>
-                <span style={{ fontWeight: 700, fontSize: '1.15rem', display: 'block' }}>Lecture: {lecture.toUpperCase()}</span>
+                <span style={{ fontWeight: 700, fontSize: '1.15rem', display: 'block' }}>{data.titles?.[lecture] || `Lecture: ${lecture.toUpperCase()}`}</span>
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Fully indexed & RAG-ready</span>
               </div>
             </div>

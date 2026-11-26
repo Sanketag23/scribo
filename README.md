@@ -6,6 +6,17 @@ The repository is organized as a modern **Monorepo**:
 - **`backend/`**: Python engine containing the audio ingestion pipeline, Gemini synthesis, local ChromaDB vector store, RAG query engine, CLI tools, and FastAPI backend.
 - **`frontend/`**: Next.js web application featuring a dark-themed glassmorphism interface, interactive LaTeX math rendering, and a real-time RAG study assistant.
 
+
+## 🚀 Live Demo
+
+**https://scribo-notes.vercel.app**
+
+- **Browse** the sample course (OS101) — notes generated end-to-end from a real 18-minute lecture video.
+- **Upload your own** lecture recording (audio or video) plus an optional slide PDF at [/upload](https://scribo-notes.vercel.app/upload) and watch the pipeline run live: audio extraction → Gemini transcription → slide extraction → slide-fused note synthesis → hybrid RAG indexing.
+- **Ask questions** in the study assistant: query rewriting → hybrid search (ChromaDB dense + BM25, RRF) → FlashRank cross-encoder re-ranking → grounded answers with lecture/timestamp/slide citations.
+
+> Hosted on free tiers (frontend: Vercel, API: Render). The API sleeps when idle, so the first request can take ~1 minute; uploaded demo lectures are temporary.
+
 ---
 
 ## Features

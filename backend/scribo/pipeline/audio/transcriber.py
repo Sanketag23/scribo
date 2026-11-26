@@ -7,6 +7,7 @@ import httpx
 from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
+from scribo.gemini_utils import generate_with_fallback
 
 from scribo.config import settings
 from scribo.pipeline.synthesis.prompts import build_transcription_prompt
@@ -142,10 +143,11 @@ class AudioTranscriber:
         uploaded_file = None
         try:
             uploaded_file = client.files.upload(file=str(path))
-            response = client.models.generate_content(
-                model=settings.DEFAULT_MODEL,
-                contents=[uploaded_file, prompt_text],
-                config=types.GenerateContentConfig(temperature=0.0),
+            response = generate_with_fallback(
+                client,
+                settings.DEFAULT_MODEL,
+                [uploaded_file, prompt_text],
+                types.GenerateContentConfig(temperature=0.0),
             )
             raw_text = response.text or ""
             return TranscriptResult(

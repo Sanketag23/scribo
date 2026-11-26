@@ -20,21 +20,21 @@ export default async function LecturePage({ params }: { params: Promise<{ course
   const data = await res.json();
 
   return (
-    <main style={{ padding: '2rem 3rem', height: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <main className="workspace-main">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
         <Link href={`/courses/${course}`} style={{ color: 'var(--text-muted)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}>
           ← Back to {course.toUpperCase()}
         </Link>
         <div style={{ textAlign: 'right' }}>
           <span style={{ fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Study Workspace</span>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff', margin: 0 }}>Lecture: {lecture.toUpperCase()}</h2>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff', margin: 0 }}>{data.title || `Lecture: ${lecture.toUpperCase()}`}</h2>
         </div>
       </div>
       
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 450px', gap: '2rem', flex: 1, minHeight: 0, alignItems: 'stretch' }}>
+      <div className="workspace-grid">
         {/* Left Column: Markdown Notes (Scrollable) */}
         <div 
-          className="glass-panel" 
+          className="glass-panel workspace-notes" 
           style={{ 
             padding: '3rem', 
             overflowY: 'auto', 
@@ -80,7 +80,7 @@ export default async function LecturePage({ params }: { params: Promise<{ course
         </div>
         
         {/* Right Column: Chat Component */}
-        <div style={{ height: '100%', minHeight: 0 }}>
+        <div className="workspace-chat">
           <Chat courseId={course} />
         </div>
       </div>
